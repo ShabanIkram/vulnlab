@@ -1,0 +1,60 @@
+<%- include('partials/header', { title: 'File Upload', user }) %>
+
+<div class="card">
+  <h2>📎 File Upload</h2>
+  <div class="vuln-label">⚠️ VULN: No file type validation — upload anything!</div>
+
+  <% if (message) { %>
+    <!-- VULN: message contains raw HTML link — rendered with <%- %> -->
+    <div class="alert alert-success"><%- message %></div>
+  <% } %>
+
+  <form method="POST" action="/upload" enctype="multipart/form-data">
+    <!-- VULN: No CSRF token -->
+    <div class="form-group">
+      <label>Choose any file (no restrictions!)</label>
+      <input type="file" name="file">
+    </div>
+    <button type="submit" class="btn btn-primary">Upload File</button>
+  </form>
+
+  <div class="hint-box">
+    <strong>🎯 Attack Payloads — Upload these files:</strong>
+    <ul>
+      <li><strong>Stored XSS via HTML:</strong> Create <code>xss.html</code> with <code>&lt;script&gt;alert('XSS via upload')&lt;/script&gt;</code>, upload and visit /uploads/xss.html</li>
+      <li><strong>Phishing page:</strong> Upload a fake login form as <code>login.html</code></li>
+      <li><strong>Double extension:</strong> Try <code>shell.html.jpg</code></li>
+    </ul>
+    <strong>🎯 Command Injection:</strong><br>
+    <a href="/upload/info?file=.%2F;id" target="_blank">Try: /upload/info?file=.;id</a><br>
+    <a href="/upload/info?file=.%2F;whoami" target="_blank">Try: /upload/info?file=.;whoami</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>📁 All Uploaded Files</h2>
+  <% if (files.length === 0) { %>
+    <p class="muted">No files uploaded yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr><th>ID</th><th>User ID</th><th>Filename</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <% files.forEach(f => { %>
+          <tr>
+            <td><%= f.id %></td>
+            <td><%= f.user_id %></td>
+            <td><%= f.original %></td>
+            <td>
+              <a href="/uploads/<%= f.filename %>" target="_blank" class="btn btn-sm">View</a>
+              <a href="/upload/info?file=<%= f.filename %>" class="btn btn-sm">Info (CMD)</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

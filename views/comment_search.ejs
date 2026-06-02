@@ -1,0 +1,34 @@
+<%- include('partials/header', { title: 'Search Comments', user }) %>
+
+<div class="card">
+  <h2>🔍 Search Comments</h2>
+  <div class="vuln-label">⚠️ VULN: Reflected XSS in search term output</div>
+
+  <form method="GET" action="/comments/search">
+    <div class="form-group" style="display:flex;gap:8px">
+      <input type="text" name="q" value="<%- q %>" placeholder="Search comments..." style="flex:1">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  <div class="hint-box">
+    <strong>🎯 Reflected XSS — Try this URL:</strong><br>
+    <code>/comments/search?q=&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code>
+  </div>
+
+  <!-- VULN: q echoed as raw HTML -->
+  <p>Showing results for: <strong><%- q %></strong></p>
+
+  <% results.forEach(c => { %>
+    <div class="comment-card">
+      <div class="comment-meta">
+        <strong><%= c.username %></strong>
+        <span class="muted"><%= c.created_at %></span>
+      </div>
+      <!-- VULN: Stored XSS rendered here too -->
+      <div class="comment-body"><%- c.content %></div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

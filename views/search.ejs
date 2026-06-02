@@ -1,0 +1,60 @@
+<%- include('partials/header', { title: 'Search Users', user }) %>
+
+<div class="card">
+  <h2>🔍 Search Users</h2>
+  <div class="vuln-label">⚠️ VULN: SQL Injection (UNION-based) + Reflected XSS</div>
+
+  <form method="GET" action="/search">
+    <div class="form-group" style="display:flex;gap:8px">
+      <input type="text" name="q" value="<%= q %>" placeholder="Search username..." style="flex:1">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  <div class="hint-box">
+    <strong>🎯 SQL Injection Payloads to try:</strong>
+    <ul>
+      <li>Always true: <code>' OR '1'='1</code></li>
+      <li>UNION dump: <code>' UNION SELECT id,username,password,email,role,bio FROM users --</code></li>
+      <li>Get admin password: <code>' UNION SELECT 1,password,3,4,5,6 FROM users WHERE username='admin' --</code></li>
+    </ul>
+    <strong>🎯 XSS Payload:</strong>
+    <ul>
+      <li><code>&lt;script&gt;alert('Reflected XSS')&lt;/script&gt;</code></li>
+    </ul>
+  </div>
+
+  <% if (error) { %>
+    <!-- VULN: Raw SQL error shown to user -->
+    <div class="alert alert-error"><%- error %></div>
+  <% } %>
+
+  <% if (q) { %>
+    <!-- VULN: q rendered with <%- %> = Reflected XSS -->
+    <p>Results for: <strong><%- q %></strong></p>
+
+    <% if (results.length === 0) { %>
+      <p class="muted">No users found.</p>
+    <% } else { %>
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Username</th><th>Email</th><th>Bio</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% results.forEach(u => { %>
+            <tr>
+              <td><%= u.id %></td>
+              <td><%= u.username %></td>
+              <!-- VULN: UNION results render raw HTML -->
+              <td><%- u.email %></td>
+              <td><%- u.bio %></td>
+              <td><a href="/dashboard/profile/<%= u.id %>" class="btn btn-sm">View</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

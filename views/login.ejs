@@ -1,0 +1,43 @@
+<%- include('partials/header', { title: 'Login', user: null }) %>
+
+<div class="auth-box">
+  <h1>🔓 VulnLab</h1>
+  <p class="subtitle">Intentionally Vulnerable Web Application</p>
+  <div class="warning-banner">
+    ⚠️ FOR EDUCATIONAL USE ONLY — Local Lab Environment
+  </div>
+
+  <h2>Login</h2>
+
+  <% if (error) { %>
+    <div class="alert alert-error"><%- error %></div>
+  <% } %>
+
+  <!-- SQL Injection vulnerable login form -->
+  <!-- Try: username = admin' -- | password = anything -->
+  <form method="POST" action="/login">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="e.g. admin' --" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Password">
+    </div>
+    <!-- VULN: No CSRF token in form -->
+    <button type="submit" class="btn btn-primary">Login</button>
+  </form>
+
+  <p class="auth-link">No account? <a href="/register">Register here</a></p>
+
+  <div class="hint-box">
+    <strong>🎯 Hint — Try These Attacks:</strong>
+    <ul>
+      <li>SQLi Login Bypass: <code>admin' --</code> as username</li>
+      <li>SQLi Always True: <code>' OR '1'='1' --</code> as username</li>
+      <li>Default creds: <code>admin / admin123</code></li>
+    </ul>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

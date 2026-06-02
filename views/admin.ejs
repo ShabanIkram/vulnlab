@@ -1,0 +1,70 @@
+<%- include('partials/header', { title: 'Admin Panel', user }) %>
+
+<div class="card admin-panel">
+  <h2>⚙️ Admin Panel</h2>
+  <div class="vuln-label">⚠️ VULN: Accessible via SQLi on login | Plain-text passwords visible</div>
+
+  <h3>👥 All Users (with plain-text passwords!)</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Username</th><th>🔑 Password</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <% users.forEach(u => { %>
+        <tr>
+          <td><%= u.id %></td>
+          <td><%= u.username %></td>
+          <!-- VULN: Plain-text passwords displayed -->
+          <td class="password-cell"><code><%= u.password %></code></td>
+          <td><%= u.email %></td>
+          <td><span class="badge-<%= u.role %>"><%= u.role %></span></td>
+          <td>
+            <a href="/dashboard/profile/<%= u.id %>" class="btn btn-sm">View</a>
+            <!-- VULN: No CSRF token on delete -->
+            <form method="POST" action="/admin/delete-user" style="display:inline">
+              <input type="hidden" name="id" value="<%= u.id %>">
+              <button class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <h3>💬 All Comments</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>User</th><th>Content</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      <% comments.forEach(c => { %>
+        <tr>
+          <td><%= c.id %></td>
+          <td><%= c.username %></td>
+          <!-- VULN: Stored XSS rendered in admin panel too -->
+          <td><%- c.content %></td>
+          <td><%= c.created_at %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <h3>📁 All Uploaded Files</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>User ID</th><th>File</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      <% files.forEach(f => { %>
+        <tr>
+          <td><%= f.id %></td>
+          <td><%= f.user_id %></td>
+          <td><a href="/uploads/<%= f.filename %>" target="_blank"><%= f.original %></a></td>
+          <td><%= f.uploaded_at %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/footer') %>

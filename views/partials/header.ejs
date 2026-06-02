@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VulnLab — <%= typeof title !== 'undefined' ? title : 'Vulnerable App' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<% if (typeof user !== 'undefined' && user) { %>
+<nav class="navbar">
+  <div class="nav-brand">🔓 VulnLab</div>
+  <div class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/search">Search Users</a>
+    <a href="/upload">Upload Files</a>
+    <a href="/comments/search">Search Comments</a>
+    <% if (user.role === 'admin') { %>
+      <a href="/admin" class="admin-link">⚙ Admin</a>
+    <% } %>
+    <a href="/dashboard/profile/<%= user.id %>">👤 <%= user.username %></a>
+    <a href="/logout" class="logout-link">Logout</a>
+  </div>
+</nav>
+<% } %>
+
+<div class="container">

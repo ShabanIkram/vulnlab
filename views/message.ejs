@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: 'Message', user }) %>
+<div class="card">
+  <h2>📨 Private Message #<%= msg.id %></h2>
+  <div class="vuln-label">⚠️ VULN: IDOR — You can read any user's message by changing the ID in the URL</div>
+  <table class="info-table">
+    <tr><th>From</th><td>User ID: <%= msg.sender_id %></td></tr>
+    <tr><th>To</th><td>User ID: <%= msg.receiver_id %></td></tr>
+    <tr><th>Content</th><td><%- msg.content %></td></tr>
+    <tr><th>Date</th><td><%= msg.created_at %></td></tr>
+  </table>
+  <a href="/dashboard" class="btn btn-primary">← Back</a>
+</div>
+<%- include('partials/footer') %>

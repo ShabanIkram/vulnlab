@@ -1,0 +1,25 @@
+<%- include('partials/header', { title: 'File Info', user }) %>
+
+<div class="card">
+  <h2>⚡ File Info — Command Injection</h2>
+  <div class="vuln-label">⚠️ VULN: User input passed directly to exec()</div>
+
+  <p>Checking file: <code><%- filename %></code></p>
+
+  <div class="hint-box">
+    <strong>🎯 Inject shell commands via the URL:</strong>
+    <ul>
+      <li><a href="/upload/info?file=x;id">/upload/info?file=x;id</a></li>
+      <li><a href="/upload/info?file=x;whoami">/upload/info?file=x;whoami</a></li>
+      <li><a href="/upload/info?file=x;ls+-la">/upload/info?file=x;ls -la</a></li>
+      <li><a href="/upload/info?file=x;cat+/etc/passwd">/upload/info?file=x;cat /etc/passwd</a></li>
+    </ul>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-header">$ file public/uploads/<%- filename %></div>
+    <pre><%- output %></pre>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

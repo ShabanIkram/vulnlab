@@ -1,0 +1,78 @@
+<%- include('partials/header', { title: 'Dashboard', user }) %>
+
+<h1>Welcome, <%= user.username %> 
+  <% if (user.role === 'admin') { %><span class="badge-admin">ADMIN</span><% } %>
+</h1>
+
+<div class="grid-2">
+
+  <!-- Comment Post Form -->
+  <div class="card">
+    <h2>💬 Post a Comment</h2>
+    <div class="vuln-label">⚠️ VULN: Stored XSS — try: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code></div>
+    <!-- VULN: No CSRF token -->
+    <form method="POST" action="/comments/post">
+      <div class="form-group">
+        <textarea name="content" rows="3" placeholder="Write a comment... or an XSS payload 😈" style="width:100%"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Post Comment</button>
+    </form>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="card">
+    <h2>🎯 Attack Targets</h2>
+    <ul class="attack-list">
+      <li><a href="/search?q=admin">🔍 Search Users (SQLi)</a></li>
+      <li><a href="/comments/search?q=<script>alert('XSS')</script>">💥 Reflected XSS</a></li>
+      <li><a href="/dashboard/profile/1">👤 View Admin Profile (IDOR)</a></li>
+      <li><a href="/upload/info?file=.ejs;id">⚡ Command Injection</a></li>
+      <li><a href="/admin">🔑 Admin Panel</a></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- Comments Feed -->
+<div class="card">
+  <h2>💬 Recent Comments 
+    <a href="/comments/search" class="btn btn-sm">Search</a>
+  </h2>
+  <div class="vuln-label">⚠️ VULN: Comments rendered as raw HTML (Stored XSS)</div>
+
+  <% if (comments.length === 0) { %>
+    <p class="muted">No comments yet. Be the first!</p>
+  <% } else { %>
+    <% comments.forEach(comment => { %>
+      <div class="comment-card">
+        <div class="comment-meta">
+          <a href="/dashboard/profile/<%= comment.user_id %>">
+            <strong><%= comment.username %></strong>
+          </a>
+          <span class="muted"><%= comment.created_at %></span>
+          <form method="POST" action="/comments/delete" style="display:inline">
+            <input type="hidden" name="id" value="<%= comment.id %>">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </div>
+        <!-- VULN: <%- %> renders raw HTML — Stored XSS! -->
+        <div class="comment-body"><%- comment.content %></div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<!-- Uploaded Files -->
+<% if (files.length > 0) { %>
+<div class="card">
+  <h2>📎 Your Uploaded Files</h2>
+  <% files.forEach(f => { %>
+    <div class="file-row">
+      <a href="/uploads/<%= f.filename %>" target="_blank"><%= f.original %></a>
+      <span class="muted"> — uploaded <%= f.uploaded_at %></span>
+    </div>
+  <% }) %>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>
